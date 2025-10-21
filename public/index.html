@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>WhispersInTune - Tell Your Story</title>
+  <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+/* Import handwritten font */
+@import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+html, body {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;     /* Firefox */
+    overflow: auto;            /* Still scrollable */
+}
+
+html::-webkit-scrollbar, 
+body::-webkit-scrollbar {
+    display: none;             /* Hide scrollbar but keep scroll ability */
+}
+
+/* Base styling */
+body {
+    font-family: 'Poppins', sans-serif;
+    text-align: center;
+    background: linear-gradient(135deg, #f9f7f7, #dbe2ef, #3f72af);
+    color: #000000;
+    margin: 0;
+    padding: 0;
+    padding-bottom: 120px;
+    background-repeat:no-repeat;
+    background-attachment: fixed;
+    background-size: auto;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+
+body::-webkit-scrollbar {
+    display: none;
+}
+
+/* Header styling */
+h1 {
+    font-family: 'Patrick Hand', cursive;
+    font-size: 2.2em;
+    margin-top: 40px;
+    color: #000;
+    font-weight: normal;
+}
+
+/* Form styling */
+form {
+    background: white;
+    padding: 30px;
+    border-radius: 16px;
+    width: 400px;
+    margin: 40px auto;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+    position: relative;
+  z-index: 55; /* higher than .fade-bottom (which is 50) */
+}
+
+input, button {
+    width: 90%;
+    margin: 12px auto;
+    padding: 14px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    box-sizing: border-box;
+    font-size: 1em;
+}
+textarea {
+    width: 90%;               /* Fully fills form width */
+    min-height: 80px;         /* Default height */
+    max-height: 350px;         /* Prevents growing too large */
+    resize: vertical;
+    margin: 12px auto;          /* User can only expand vertically */
+    padding: 14px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    box-sizing: border-box;    /* Keeps padding inside the box width */
+    font-size: 1em;
+    font-family: 'Poppins', sans-serif;
+    overflow-y: auto;          /* Adds inner scrollbar if text too long */
+    scrollbar-width: none;
+}
+
+/* Wrap input and suggestions together */
+.song-input-wrapper {
+  position: relative;
+  width: 100%;
+  margin: auto;
+}
+
+/* Suggestions dropdown */
+#songSuggestions {
+  position: absolute;
+  top: 100%;  /* directly below input */
+  left: 0;
+  width: 100%;
+  max-height: 200px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-top: none;
+  background: white;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  z-index: 10;
+  border-radius: 0 0 10px 10px;
+  text-align: left;
+  display: none;
+}
+
+
+.suggestion-item {
+    padding: 10px 14px;
+    cursor: pointer;
+    border-bottom: 1px solid #eee;
+    font-size: 0.95em;
+    color: #333;
+}
+
+.suggestion-item:hover {
+    background-color: #f0f8ff;
+}
+
+/* Buttons */
+button {
+    background-color: #000;
+    color: white;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+button:hover {
+    background-color: #333;
+}
+
+/* Link styling */
+p a {
+  position: relative;
+  color: #000;
+  text-decoration: none;
+  font-weight: 500;
+  padding: 6px 14px;             /* space for the future box */
+  border-radius: 20px;           /* curved box shape */
+  transition: all 0.3s ease;
+  z-index: 55;
+}
+
+/* Hover effect — show soft curved box */
+p a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  background: rgb(0, 0, 0); /* light subtle box color */
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+  z-index: -1; /* keep it behind the text */
+}
+
+/* When hovering, reveal the curved box */
+p a:hover::before {
+  transform: scaleX(1);
+}
+
+p a:hover {
+  text-decoration: none; /* no underline */
+  color: #ffffff; /* keep color same */
+}
+
+/* Custom message box */
+.message-box {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.2);
+    z-index: 1000;
+    display: none;
+    min-width: 250px;
+}
+
+/* Optional: Add icon styles */
+button::before {
+    content: '✎ ';
+}
+
+/* Footer styling */
+footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  padding: 14px 0;
+  font-size: 0.9em;
+  color: rgba(0, 0, 0, 0.7);
+  background: rgba(255, 255, 255, 0.6); /* subtle transparency to blend with fade */
+  backdrop-filter: blur(4px);            /* gives it a soft glassy look */
+  font-family: 'Poppins', sans-serif;
+  z-index: 60; /* above fade and other content */
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05);
+}
+
+footer p {
+  margin: 0;
+  letter-spacing: 0.3px;
+}
+
+/* Bottom fade overlay */
+.fade-bottom {
+  position: fixed;
+  left: 0;
+  right: 0;            /* cover full width (prevents tiny gaps) */
+  bottom: -2px;        /* extend a couple pixels below edge to avoid subpixel seam */
+  height: 180px;       /* adjust as needed */
+  pointer-events: none;
+  z-index: 50;
+
+  /* soft multi-stop gradient for smooth transition */
+  background: linear-gradient(
+    to top,
+    rgba(255,255,255,1) 0%,       /* fully opaque at very bottom */
+    rgba(255,255,255,0.95) 8%,
+    rgba(255,255,255,0.65) 30%,
+    rgba(255,255,255,0.25) 60%,
+    rgba(255,255,255,0) 100%      /* fully transparent at top of overlay */
+  );
+
+  /* small blur smooths any remaining hard edge (optional) */
+  -webkit-backdrop-filter: blur(1px);
+  backdrop-filter: blur(1px);
+
+  /* force compositing to avoid rendering artifacts on some browsers */
+  transform: translateZ(0);
+}
+
+  </style>
+</head>
+<body>
+  <h1 style="font-family: '', cursive; font-size: 2.5em; font-weight: normal;">
+  a bunch of untold words,<br>sent through the song
+</h1>
+<h4 style="font-weight: normal;">Express your untold message through the song.</h4>
+  
+  <form id="messageForm" enctype="multipart/form-data">
+    <input type="text" name="recipient" placeholder="Recipient name" required><br>
+    <textarea name="message" placeholder="Write your message..." required></textarea><br>
+    
+    <div class="song-input-wrapper">
+    <input type="text" id="songInput" name="songInput" placeholder="Enter song name (e.g., See You Again)" required><br>
+    <input type="hidden" id="songData" name="song"> 
+    <div id="songSuggestions"></div>
+    </div>
+
+
+    <button type="submit">Submit Message</button>
+  </form>
+
+  <p><a href="browse.html">Browse Messages</a></p>
+
+  <!-- Custom Message Box Markup -->
+  <div id="customMessageBox" class="message-box">
+      <p id="messageText"></p>
+      <button onclick="document.getElementById('customMessageBox').style.display='none'">OK</button>
+  </div>
+  <script src="script.js"></script>
+  
+   <footer>
+    <p>© Somnath. All rights reserved. 2025</p>
+  </footer>
+  
+  <!-- Bottom fade effect -->
+  <div class="fade-bottom"></div>
+</body>
+</html>

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Browse Messages</title>
+  <style>
+/* Base styling and scrollbar hiding for the browse page */
+html, body {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;     /* Firefox */
+    overflow: auto;            /* Still scrollable */
+}
+
+html::-webkit-scrollbar, 
+body::-webkit-scrollbar {
+    display: none;             /* Hide scrollbar but keep scroll ability */
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    text-align: center;
+    background: linear-gradient(135deg, #f9f7f7, #dbe2ef, #3f72af);
+    background-repeat:no-repeat;
+    background-attachment: fixed;
+    background-size: auto;
+    color: #333;
+    padding: 20px;
+
+    /* Hide scrollbar for various browsers */
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none;     /* Firefox */
+}
+
+/* Hide scrollbar for Webkit browsers (Chrome, Safari, Opera) */
+body::-webkit-scrollbar {
+    display: none;
+}
+
+h1 {
+    font-family: 'Patrick Hand', cursive;
+    font-size: 2.2em;
+    margin-bottom: 20px;
+    color: #000;
+    font-weight: normal;
+}
+
+
+#searchBox {
+    width: 300px;
+    padding: 10px;
+    margin-bottom: 20px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+/* Flexbox container for side-by-side cards */
+#messagesContainer {
+    display: flex;
+    flex-wrap: wrap;              /* Allows cards to wrap to the next line */
+    justify-content: center;      /* Centers the cards horizontally */
+    gap: 20px;                    /* Space between cards */
+    padding: 10px;
+}
+
+.message-card {
+    background: white;
+    border-radius: 16px;
+    padding: 16px;
+    width: 300px;
+    height: 360px;               /* Fixed height for uniform cards */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+    text-align: left;
+    position: relative;
+    font-family: 'Segoe UI', sans-serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;            /* Hide anything outside the card */
+    scrollbar-width: none; 
+}
+
+/* Inner scrollable section for the text content */
+.message-content {
+    flex-grow: 1;                /* Takes available space */
+    overflow-y: auto;            /* Scrolls if content too long */
+    padding-right: 4px;          /* Adds small spacing for scrollbar */
+    scrollbar-width: none; 
+}
+
+/* Optional: hide scrollbar for a cleaner look */
+.message-content::-webkit-scrollbar {
+    width: 6px;
+}
+.message-content::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 3px;
+}
+.message-content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* Recipient pill */
+.message-card h3 {
+    background-color: #f0f0f0;
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: normal;
+    color: #555;
+    margin: 0 0 10px 0;
+}
+
+/* Message text styling (simulating handwritten font) */
+.message-card p {
+    font-family: 'Patrick Hand', cursive, sans-serif;
+    font-size: 16px;
+    color: #333;
+    margin: 8px 0;
+    line-height: 1.5;
+}
+
+/* YouTube embed container */
+.video-container {
+    position: relative;
+    width: 100%;
+    height: 0;
+    padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+    margin: 12px 0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* Ensures iframe fills container */
+.video-container iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+/* Footer styling */
+footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  padding: 14px 0;
+  font-size: 0.9em;
+  color: rgba(0, 0, 0, 0.7);
+  background: rgba(255, 255, 255, 0.6); /* subtle transparency to blend with fade */
+  backdrop-filter: blur(4px);            /* gives it a soft glassy look */
+  font-family: 'Poppins', sans-serif;
+  z-index: 60; /* above fade and other content */
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05);
+}
+
+footer p {
+  margin: 0;
+  letter-spacing: 0.3px;
+}
+
+/* Bottom fade overlay */
+.fade-bottom {
+  position: fixed;
+  left: 0;
+  right: 0;            /* cover full width (prevents tiny gaps) */
+  bottom: -2px;        /* extend a couple pixels below edge to avoid subpixel seam */
+  height: 180px;       /* adjust as needed */
+  pointer-events: none;
+  z-index: 50;
+
+  /* soft multi-stop gradient for smooth transition */
+  background: linear-gradient(
+    to top,
+    rgba(255,255,255,1) 0%,       /* fully opaque at very bottom */
+    rgba(255,255,255,0.95) 8%,
+    rgba(255,255,255,0.65) 30%,
+    rgba(255,255,255,0.25) 60%,
+    rgba(255,255,255,0) 100%      /* fully transparent at top of overlay */
+  );
+
+  /* small blur smooths any remaining hard edge (optional) */
+  -webkit-backdrop-filter: blur(1px);
+  backdrop-filter: blur(1px);
+
+  /* force compositing to avoid rendering artifacts on some browsers */
+  transform: translateZ(0);
+}
+
+
+  </style>
+</head>
+<body>
+  <h1 style="font-family: '', cursive; font-size: 2.5em; font-weight: normal;">📜 Browse All Messages</h1>
+  <input type="text" id="searchBox" placeholder="Search by recipient...">
+  <div id="messagesContainer"></div>
+
+  <!-- 1. Load the YouTube Iframe Player API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+
+  <script>
+    const container = document.getElementById("messagesContainer");
+    const searchBox = document.getElementById("searchBox");
+    
+    // Global array to store all YouTube player objects for control
+    const youtubePlayers = [];
+    
+    // Variable to track the currently playing video's ID
+    let currentPlayingVideoId = null;
+
+    /**
+     * Data object to temporarily hold message data and YouTube video details
+     * before the players are initialized.
+     */
+    let messagesToProcess = [];
+
+
+    /**
+     * 3. YouTube API function: Called when the API script finishes loading.
+     * We trigger the message loading here to ensure the API is ready to create players.
+     */
+    function onYouTubeIframeAPIReady() {
+        // Load messages, and then initialize players once the DOM is ready
+        loadMessages();
+    }
+
+    /**
+     * 4. YouTube API function: Called when a player's state changes (e.g., stops, plays).
+     */
+    function onPlayerStateChange(event) {
+        const player = event.target;
+        const videoId = player.getIframe().id;
+
+        // State 1 (Playing)
+        if (event.data === 1) {
+            // A video just started playing. Pause all others.
+            pauseAllOtherPlayers(videoId);
+            currentPlayingVideoId = videoId;
+        } 
+        // State 2 (Paused) or State 0 (Ended)
+        else if (event.data === 2 || event.data === 0) {
+            if (currentPlayingVideoId === videoId) {
+                currentPlayingVideoId = null;
+            }
+        }
+    }
+
+    /**
+     * Iterates through all players and pauses those that are not the one just started.
+     */
+    function pauseAllOtherPlayers(playingVideoId) {
+        youtubePlayers.forEach(player => {
+            // Check if player is defined and has getIframe method
+            if (player && player.getIframe) {
+                const playerIframeId = player.getIframe().id;
+                
+                // Check if the player is not the one currently playing and is currently active
+                if (playerIframeId !== playingVideoId && player.getPlayerState() === 1) {
+                    player.pauseVideo();
+                }
+            }
+        });
+    }
+    
+    /**
+     * Initializes YouTube players for all messages added to the DOM.
+     */
+    function initializePlayers() {
+        youtubePlayers.length = 0; // Clear old player objects
+        
+        messagesToProcess.forEach(msg => {
+             if (msg.videoId) {
+                // IMPORTANT FIX: Initialize the player *after* the div placeholder is in the DOM
+                const player = new YT.Player(msg.iframeId, {
+                    videoId: msg.videoId,
+                    playerVars: {
+                      'rel': 0, // Disable related videos
+                      'modestbranding': 1 // Remove YouTube logo from controls
+                    },
+                    events: {
+                      // Bind the event listener to control playback
+                      'onStateChange': onPlayerStateChange
+                    }
+                 });
+                 
+                 youtubePlayers.push(player);
+             }
+        });
+        
+        // Clear temporary processing list
+        messagesToProcess = [];
+    }
+
+
+    async function loadMessages(recipient = "") {
+      const url = recipient 
+        ? `http://localhost:5000/api/messages/${recipient}`
+        : `http://localhost:5000/api/messages`;
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        
+        // Clear container and reset processing list
+        container.innerHTML = "";
+        messagesToProcess = [];
+
+        let videoCounter = 0;
+        
+        data.forEach(msg => {
+          // Parse the song string (Format: "Song Name - Artist|YouTube ID")
+          const songParts = msg.song ? msg.song.split('|') : [];
+          const songName = songParts[0] || "No Song Attached";
+          const videoId = songParts[1] || null;
+          const iframeId = `ytplayer-${videoCounter++}`; // Unique ID for the placeholder div
+
+          const card = document.createElement("div");
+          card.className = "message-card";
+          
+          let songEmbed = `<p><b>🎧 Song:</b> ${songName}</p>`;
+          
+          if (videoId) {
+            // Create the placeholder div structure
+            songEmbed = `
+              <p><b>🎧 Song:</b> ${songName}</p>
+              <div class="video-container">
+                <div id="${iframeId}"></div>
+              </div>`;
+              
+             // Store the video details for later initialization
+             messagesToProcess.push({ iframeId, videoId });
+          }
+
+          card.innerHTML = `
+            <h3>To: ${msg.recipient}</h3>
+            <div class="message-content">
+  <p>${msg.message}</p>
+</div>
+
+            ${songEmbed}
+            ${msg.photo ? `<img src="http://localhost:5000${msg.photo}" width="200">` : ""}
+          `;
+          
+          container.appendChild(card);
+        });
+        
+        // IMPORTANT FIX: After all message cards and their placeholder divs are in the DOM,
+        // we can safely initialize the YouTube players.
+        if (typeof YT !== 'undefined' && YT.Player) {
+            initializePlayers();
+        }
+        
+      } catch (error) {
+          console.error("Failed to load messages:", error);
+      }
+    }
+
+    // This handles the initial load if the API is ready before the page is fully parsed
+    if (typeof YT !== 'undefined' && YT.Player) {
+        loadMessages();
+    }
+    
+    // Search input listener
+    searchBox.addEventListener("input", e => loadMessages(e.target.value));
+  </script>
+  
+   <footer>
+    <p>© Somnath. All rights reserved. 2025</p>
+  </footer>
+  <!-- Bottom fade effect -->
+  <div class="fade-bottom"></div>
+</body>
+</html>
